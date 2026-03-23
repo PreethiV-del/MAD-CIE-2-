@@ -1,0 +1,165 @@
+import React, { useState } from "react";
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  Image,
+} from "react-native";
+import { NavigationContainer } from "@react-navigation/native";
+import {
+  createNativeStackNavigator,
+  NativeStackScreenProps,
+} from "@react-navigation/native-stack";
+
+// ------------------ TYPES ------------------
+type RootStackParamList = {
+  Home: undefined;
+  Destination: { place: string };
+};
+
+type HomeProps = NativeStackScreenProps<RootStackParamList, "Home">;
+type DestinationProps = NativeStackScreenProps<
+  RootStackParamList,
+  "Destination"
+>;
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
+
+// ------------------ HOME SCREEN ------------------
+function HomeScreen({ navigation }: HomeProps) {
+  const [destination, setDestination] = useState<string>("");
+
+  return (
+    <View style={styles.container}>
+      <View>
+        <Text style={styles.title}>Travel Explorer</Text>
+        <Text style={styles.subtitle}>Explore Your Destination</Text>
+
+        <TextInput
+          placeholder="Enter Destination Name"
+          placeholderTextColor="#94a3b8"
+          value={destination}
+          onChangeText={setDestination}
+          style={styles.input}
+        />
+
+        {/* ✅ Button right below input */}
+        <TouchableOpacity
+          style={styles.button}
+          onPress={() =>
+            navigation.navigate("Destination", { place: destination })
+          }
+        >
+          <Text style={styles.buttonText}>Explore</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+}
+
+// ------------------ DESTINATION SCREEN ------------------
+function DestinationScreen({ route, navigation }: DestinationProps) {
+  const { place } = route.params;
+
+  return (
+    <View style={styles.container}>
+      <View>
+        <Text style={styles.title}>Travel Destination</Text>
+        <Text style={styles.place}>Destination: {place}</Text>
+
+        <Image
+          source={require("./assets/GOA.png")}
+          style={styles.image}
+        />
+
+        <TouchableOpacity
+          style={[styles.button, styles.goBackButton]}
+          onPress={() => navigation.goBack()}
+        >
+          <Text style={[styles.buttonText, { color: "#fff" }]}>
+            Go Back
+          </Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+}
+
+// ------------------ MAIN APP ------------------
+export default function App() {
+  return (
+    <NavigationContainer>
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="Home" component={HomeScreen} />
+        <Stack.Screen name="Destination" component={DestinationScreen} />
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}
+
+// ------------------ STYLES ------------------
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    paddingTop: 80,
+    paddingHorizontal: 20,
+    backgroundColor: "#0f172a",
+  },
+
+  title: {
+    fontSize: 30,
+    color: "#ffffff",
+    fontWeight: "bold",
+    textAlign: "center",
+    marginBottom: 10,
+  },
+
+  subtitle: {
+    fontSize: 16,
+    color: "#94a3b8",
+    textAlign: "center",
+    marginBottom: 40,
+  },
+
+  input: {
+    width: "100%",
+    backgroundColor: "#1e293b",
+    padding: 15,
+    borderRadius: 10,
+    color: "#ffffff",
+    marginBottom: 10,
+  },
+
+  button: {
+    width: "100%",
+    backgroundColor: "#38bdf8",
+    padding: 15,
+    borderRadius: 10,
+    marginTop: 10,
+  },
+
+  goBackButton: {
+    marginTop: 20,
+  },
+
+  buttonText: {
+    textAlign: "center",
+    color: "#000",
+    fontWeight: "bold",
+  },
+
+  place: {
+    fontSize: 18,
+    color: "#cbd5f5",
+    textAlign: "center",
+    marginVertical: 20,
+  },
+
+  image: {
+    height: 220,
+    width: "100%",
+    borderRadius: 15,
+  },
+});
